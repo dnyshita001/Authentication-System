@@ -85,7 +85,11 @@ function Login() {
       generateCaptcha();
 
       if (response.data.success) {
-        window.setTimeout(() => navigate("/otp"), 1200);
+        const submittedEmail = email.trim().toLowerCase();
+        window.setTimeout(() => {
+          localStorage.setItem("loginEmail", submittedEmail);
+          navigate("/otp", { state: { email: submittedEmail } });
+        }, 1200);
       }
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Unable to log in right now. Please try again.";

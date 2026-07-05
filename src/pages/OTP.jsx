@@ -1,12 +1,24 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function OTP() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [email, setEmail] = useState("");
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    const storedEmail = (location.state?.email || localStorage.getItem("loginEmail") || "").toLowerCase();
+    if (!storedEmail) {
+      navigate("/");
+      return;
+    }
+    setEmail(storedEmail);
+  }, [location.state, navigate]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!otp.trim()) {
@@ -14,13 +26,22 @@ function OTP() {
       return;
     }
 
-    if (otp.trim() !== "123456") {
-      setMessage({ type: "danger", text: "Invalid OTP. Please try again." });
-      return;
-    }
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/verify-otp`, {
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+      });
 
-    setMessage({ type: "success", text: "OTP verified successfully. Redirecting to dashboard..." });
-    window.setTimeout(() => navigate("/dashboard"), 1000);
+      if (response.data.success) {
+        setMessage({ type: "success", text: "OTP verified successfully. Redirecting to dashboard..." });
+        localStorage.removeItem("loginEmail");
+        window.setTimeout(() => navigate("/dashboard"), 1000);
+      } else {
+        setMessage({ type: "danger", text: response.data.message || "OTP verification failed." });
+      }
+    } catch (error) {
+      setMessage({ type: "danger", text: error.response?.data?.message || "OTP verification failed. Please try again." });
+    }
   };
 
   return (

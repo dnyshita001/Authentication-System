@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const nodemailer = require("nodemailer");
 
-const sendLoginEmail = async ({ toEmail, userId }) => {
+const sendEmail = async ({ toEmail, subject, text }) => {
   const smtpUser = process.env.EMAIL_USER;
   const smtpPass = process.env.EMAIL_PASS;
   const smtpHost = process.env.EMAIL_HOST || "smtp.gmail.com";
@@ -30,8 +30,8 @@ const sendLoginEmail = async ({ toEmail, userId }) => {
   const info = await transporter.sendMail({
     from: fromEmail,
     to: toEmail,
-    subject: "Secure sign-in confirmation",
-    text: `Hello ${userId}, your login request was successful. This is a confirmation email from the secure authentication system.`,
+    subject,
+    text,
   });
 
   return {
@@ -42,5 +42,5 @@ const sendLoginEmail = async ({ toEmail, userId }) => {
 };
 
 module.exports = {
-  sendLoginEmail,
+  sendEmail,
 };
